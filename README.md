@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spotify Playlist Generator
 
-## Getting Started
+A Next.js application that lets you log into Spotify, search for artists, select their top tracks, and create custom playlists directly on your Spotify account.
 
-First, run the development server:
+## Features
+
+- **Spotify OAuth2 with PKCE** — Secure login without exposing tokens on the client
+- **Artist Search** — Debounced search with artist cards showing photo, name, and genres
+- **Playlist Configuration** — Choose duration, tracks per artist, and auto-generated playlist names
+- **Track Preview** — Round-robin track distribution with the ability to remove individual tracks
+- **Playlist Creation** — Creates the playlist directly on your Spotify account
+
+## Prerequisites
+
+- Node.js 18.17 or higher
+- npm 9+
+
+## Setup
+
+### 1. Create a Spotify App
+
+1. Go to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+2. Click **Create App**
+3. Set a name and description
+4. Add `http://localhost:3000/api/auth/callback` as a **Redirect URI**
+5. Copy the **Client ID**
+
+### 2. Configure Environment Variables
+
+Copy `.env.local.example` to `.env.local` and fill in the values:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+SPOTIFY_CLIENT_ID=your_client_id
+SPOTIFY_CLIENT_SECRET=your_client_secret
+NEXT_PUBLIC_REDIRECT_URI=http://localhost:3000/api/auth/callback
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Install and Run
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+### 4. Running Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Run all tests
+npm test
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Run tests with coverage report
+npm run test:coverage
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech Stack
 
-## Deploy on Vercel
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript (strict mode)
+- **Styling:** Tailwind CSS
+- **Testing:** Jest + React Testing Library
+- **Auth:** Spotify OAuth2 Authorization Code Flow with PKCE
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/                    # Next.js App Router pages and API routes
+  api/
+    auth/               # Login, callback, refresh, logout routes
+    spotify/            # Search, top-tracks, playlist proxy routes
+  create/               # Main playlist generator page
+components/             # React components
+context/                # Auth and Toast context providers
+lib/                    # Utility functions and API helpers
+types/                  # TypeScript type definitions
+```

@@ -37,6 +37,16 @@ export default function RootLayout({
             <ToastProvider>{children}</ToastProvider>
           </AuthProvider>
         </LanguageProvider>
+        <footer className="py-4 text-center text-sm text-gray-500">
+          <a
+            href="https://www.linkedin.com/in/igorgmoraes/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-white"
+          >
+            Created by Igor Moraes
+          </a>
+        </footer>
       </body>
     </html>
   );

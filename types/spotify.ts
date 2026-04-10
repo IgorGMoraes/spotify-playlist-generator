@@ -58,21 +58,23 @@ export interface SpotifyTopTracksResponse {
   tracks: SpotifyTrack[];
 }
 
+export interface SpotifyAlbum {
+  id: string;
+  name: string;
+  album_type: string;
+}
+
+export interface SpotifyArtistAlbumsResponse {
+  items: SpotifyAlbum[];
+  next: string | null;
+}
+
+export interface SpotifyAlbumTracksResponse {
+  items: { id: string }[];
+  next: string | null;
+}
+
 export interface PlaylistConfig {
   name: string;
   durationMinutes: number;
-  tracksPerArtist: number;
 }
-
-export type DurationOption = {
-  label: string;
-  value: number;
-};
-
-export const DURATION_OPTIONS: DurationOption[] = [
-  { label: "15 min", value: 15 },
-  { label: "30 min", value: 30 },
-  { label: "1h", value: 60 },
-  { label: "1h30", value: 90 },
-  { label: "2h", value: 120 },
-];

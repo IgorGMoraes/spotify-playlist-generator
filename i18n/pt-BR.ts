@@ -13,48 +13,34 @@ const ptBR: Record<TranslationKey, string> = {
   "home.login": "Entrar com Spotify",
 
   // Steps
-  "steps.artists": "Artistas",
-  "steps.configure": "Configurar",
-  "steps.preview": "Prévia",
-  "steps.create": "Criar",
+  "steps.select": "Selecionar",
+  "steps.preview": "Prévia & Criar",
 
   // Create page
-  "create.heading": "Monte Sua Playlist",
-  "create.subtitle": "Siga os passos para criar a playlist perfeita",
+  "create.heading": "Crie sua playlist no Spotify",
+  "create.subtitle": "Selecione artistas e crie sua playlist",
 
   // Step 1
-  "step1.title": "Buscar e Selecionar Artistas",
-  "step1.next": "Próximo: Configurar",
+  "step1.title": "Busque e selecione artistas",
+  "step1.next": "Próximo",
+  "step1.playlistName": "Nome da Playlist",
+  "step1.playlistNamePlaceholder": "Digite um nome ou deixe para gerar automaticamente",
+  "step1.duration": "Duração",
 
   // Step 2
-  "step2.title": "Configure Sua Playlist",
+  "step2.title": "Prévia & Criar",
   "step2.back": "Voltar",
-  "step2.next": "Próximo: Prévia",
-  "step2.playlistName": "Nome da Playlist",
-  "step2.playlistNamePlaceholder": "Digite um nome ou deixe para gerar automaticamente",
-  "step2.duration": "Duração Desejada",
-  "step2.tracksPerArtist": "Músicas por Artista: {count}",
-
-  // Step 3
-  "step3.title": "Prévia das Músicas",
-  "step3.back": "Voltar",
-  "step3.next": "Próximo: Criar",
-
-  // Step 4
-  "step4.title": "Criar Playlist",
-  "step4.confirm": 'Pronto para criar "{name}" com {count} músicas?',
-  "step4.confirmFallback": 'Pronto para criar "sua playlist" com {count} músicas?',
-  "step4.creating": "Criando...",
-  "step4.createButton": "Criar Playlist no Spotify",
-  "step4.success": "Playlist criada com sucesso!",
-  "step4.openSpotify": "Abrir no Spotify",
-  "step4.createAnother": "Criar outra playlist",
-  "step4.backToPreview": "Voltar à prévia",
+  "step2.createButton": "Criar Playlist",
+  "step2.creating": "Criando...",
+  "step2.success": "Playlist criada com sucesso!",
+  "step2.openSpotify": "Abrir no Spotify",
+  "step2.createAnother": "Criar outra playlist",
 
   // Artist search
-  "search.placeholder": "Buscar artistas...",
-  "search.ariaLabel": "Buscar artistas",
+  "search.placeholder": "Busque artistas...",
+  "search.ariaLabel": "Busque artistas",
   "search.noResults": 'Nenhum artista encontrado para "{query}"',
+  "search.ok": "OK",
   "search.error": "Falha ao buscar artistas. Tente novamente.",
 
   // Selected artists
@@ -77,13 +63,6 @@ const ptBR: Record<TranslationKey, string> = {
 
   // Playlist name generation
   "playlist.defaultName": "Minha Playlist Mix",
-
-  // Duration options
-  "duration.15min": "15 min",
-  "duration.30min": "30 min",
-  "duration.1h": "1h",
-  "duration.1h30": "1h30",
-  "duration.2h": "2h",
 
   // Language switcher
   "language.label": "Idioma",

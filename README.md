@@ -6,7 +6,7 @@ A Next.js application that lets you log into Spotify, search for artists, select
 
 - **Spotify OAuth2 with PKCE** — Secure login without exposing tokens on the client
 - **Artist Search** — Debounced search with artist cards showing photo, name, and genres
-- **Playlist Configuration** — Choose duration, tracks per artist, and auto-generated playlist names
+- **Playlist Configuration** — Choose duration and auto-generated playlist names
 - **Track Preview** — Round-robin track distribution with the ability to remove individual tracks
 - **Playlist Creation** — Creates the playlist directly on your Spotify account
 

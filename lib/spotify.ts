@@ -1,6 +1,9 @@
 import {
   SpotifySearchResponse,
   SpotifyTopTracksResponse,
+  SpotifyArtistAlbumsResponse,
+  SpotifyAlbumTracksResponse,
+  SpotifyTrack,
   SpotifyUser,
   SpotifyPlaylist,
 } from "@/types/spotify";
@@ -81,6 +84,72 @@ export async function getArtistTopTracks(
   }
 
   return response.json();
+}
+
+/**
+ * Get tracks from an artist's albums, sorted by popularity (descending).
+ * Fetches albums, collects track IDs, then batch-fetches full track details.
+ */
+export async function getArtistAlbumTracks(
+  artistId: string,
+  accessToken: string
+): Promise<SpotifyTrack[]> {
+  const headers = { Authorization: `Bearer ${accessToken}` };
+
+  // 1. Get artist albums (albums + singles, up to 10)
+  const albumsRes = await fetchWithRetry(
+    `${SPOTIFY_API_BASE}/artists/${encodeURIComponent(artistId)}/albums?include_groups=album,single&limit=10`,
+    { headers }
+  );
+  if (!albumsRes.ok) return [];
+
+  const albumsData: SpotifyArtistAlbumsResponse = await albumsRes.json();
+  const albumIds = albumsData.items.map((a) => a.id);
+  if (albumIds.length === 0) return [];
+
+  // 2. Collect track IDs from all albums in parallel
+  const trackIds: string[] = [];
+  const albumTrackResponses = await Promise.all(
+    albumIds.map((id) =>
+      fetchWithRetry(
+        `${SPOTIFY_API_BASE}/albums/${encodeURIComponent(id)}/tracks?limit=50`,
+        { headers }
+      )
+    )
+  );
+  for (const res of albumTrackResponses) {
+    if (!res.ok) continue;
+    const tracksData: SpotifyAlbumTracksResponse = await res.json();
+    for (const item of tracksData.items) {
+      trackIds.push(item.id);
+    }
+  }
+
+  if (trackIds.length === 0) return [];
+
+  // 3. Batch fetch full track details (with popularity) in parallel — max 50 per request
+  const uniqueIds = [...new Set(trackIds)];
+  const batchResponses = await Promise.all(
+    Array.from({ length: Math.ceil(uniqueIds.length / 50) }, (_, i) => {
+      const batch = uniqueIds.slice(i * 50, (i + 1) * 50);
+      return fetchWithRetry(
+        `${SPOTIFY_API_BASE}/tracks?ids=${batch.join(",")}`,
+        { headers }
+      );
+    })
+  );
+
+  const fullTracks: SpotifyTrack[] = [];
+  for (const res of batchResponses) {
+    if (!res.ok) continue;
+    const data: { tracks: (SpotifyTrack & { popularity?: number })[] } = await res.json();
+    fullTracks.push(...data.tracks.filter(Boolean));
+  }
+
+  // 4. Sort by popularity descending
+  fullTracks.sort((a, b) => ((b as { popularity?: number }).popularity ?? 0) - ((a as { popularity?: number }).popularity ?? 0));
+
+  return fullTracks;
 }
 
 /**

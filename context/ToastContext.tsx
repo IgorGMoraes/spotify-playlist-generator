@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg transition-all animate-in slide-in-from-right ${
+            className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-white shadow-lg transition-all animate-in slide-in-from-right ${
               toast.type === "success"
                 ? "bg-[#1DB954]"
                 : toast.type === "error"

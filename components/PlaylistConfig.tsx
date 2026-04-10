@@ -1,11 +1,10 @@
 "use client";
 
-import { DURATION_OPTIONS, PlaylistConfig as PlaylistConfigType } from "@/types/spotify";
+import { PlaylistConfig as PlaylistConfigType } from "@/types/spotify";
 import { SpotifyArtist } from "@/types/spotify";
 import { generatePlaylistName } from "@/lib/utils";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import type { TranslationKey } from "@/i18n/en";
 
 interface PlaylistConfigProps {
   config: PlaylistConfigType;
@@ -20,19 +19,28 @@ export default function PlaylistConfig({
 }: PlaylistConfigProps) {
   const { t } = useLanguage();
 
-  const DURATION_OPTIONS_I18N = DURATION_OPTIONS.map((opt) => ({
-    ...opt,
-    label: t(`duration.${opt.value === 15 ? "15min" : opt.value === 30 ? "30min" : opt.value === 60 ? "1h" : opt.value === 90 ? "1h30" : "2h"}` as TranslationKey),
-  }));
+  const hours = Math.floor(config.durationMinutes / 60);
+  const minutes = config.durationMinutes % 60;
+
+  const HOUR_OPTIONS = Array.from({ length: 9 }, (_, i) => i); // 0–8
+  const MINUTE_OPTIONS = [0, 15, 30, 45];
+
+  const updateDuration = (h: number, m: number) => {
+    const total = h * 60 + m;
+    onConfigChange({ ...config, durationMinutes: Math.max(15, total) });
+  };
+
+  const configRef = useRef(config);
+  configRef.current = config;
 
   useEffect(() => {
-    if (!config.name && selectedArtists.length > 0) {
+    if (!configRef.current.name && selectedArtists.length > 0) {
       onConfigChange({
-        ...config,
+        ...configRef.current,
         name: generatePlaylistName(selectedArtists, t("playlist.defaultName")),
       });
     }
-  }, [selectedArtists, config, onConfigChange]);
+  }, [selectedArtists, onConfigChange, t]);
 
   return (
     <div className="space-y-6">
@@ -41,66 +49,53 @@ export default function PlaylistConfig({
           htmlFor="playlist-name"
           className="mb-2 block text-sm font-medium text-gray-300"
         >
-          {t("step2.playlistName")}
+          {t("step1.playlistName")}
         </label>
         <input
           id="playlist-name"
           type="text"
           value={config.name}
           onChange={(e) => onConfigChange({ ...config, name: e.target.value })}
-          placeholder={t("step2.playlistNamePlaceholder")}
+          placeholder={t("step1.playlistNamePlaceholder")}
           className="w-full rounded-lg border border-gray-600 bg-gray-800 px-4 py-3 text-white placeholder-gray-400 focus:border-[#1DB954] focus:outline-none focus:ring-1 focus:ring-[#1DB954]"
         />
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-300">
-          {t("step2.duration")}
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {DURATION_OPTIONS_I18N.map((option) => (
-            <button
-              key={option.value}
-              onClick={() =>
-                onConfigChange({ ...config, durationMinutes: option.value })
-              }
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                config.durationMinutes === option.value
-                  ? "bg-[#1DB954] text-white"
-                  : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
+        <span className="mb-2 block text-sm font-medium text-gray-300">
+          {t("step1.duration")}
+        </span>
+        <div className="flex items-center gap-2">
+          <select
+            id="duration-hours"
+            value={hours}
+            onChange={(e) => updateDuration(parseInt(e.target.value, 10), minutes)}
+            className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-3 text-white focus:border-[#1DB954] focus:outline-none focus:ring-1 focus:ring-[#1DB954]"
+            aria-label="Hours"
+          >
+            {HOUR_OPTIONS.map((h) => (
+              <option key={h} value={h}>
+                {h}
+              </option>
+            ))}
+          </select>
+          <span className="text-sm text-gray-500">h</span>
+          <span className="text-xl font-bold text-gray-500">:</span>
+          <select
+            id="duration-minutes"
+            value={minutes}
+            onChange={(e) => updateDuration(hours, parseInt(e.target.value, 10))}
+            className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-3 text-white focus:border-[#1DB954] focus:outline-none focus:ring-1 focus:ring-[#1DB954]"
+            aria-label="Minutes"
+          >
+            {MINUTE_OPTIONS.map((m) => (
+              <option key={m} value={m}>
+                {m.toString().padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <span className="text-sm text-gray-500">min</span>
 
-      <div>
-        <label
-          htmlFor="tracks-per-artist"
-          className="mb-2 block text-sm font-medium text-gray-300"
-        >
-          {t("step2.tracksPerArtist", { count: config.tracksPerArtist })}
-        </label>
-        <input
-          id="tracks-per-artist"
-          type="range"
-          min={1}
-          max={10}
-          value={config.tracksPerArtist}
-          onChange={(e) =>
-            onConfigChange({
-              ...config,
-              tracksPerArtist: parseInt(e.target.value, 10),
-            })
-          }
-          className="w-full accent-[#1DB954]"
-        />
-        <div className="flex justify-between text-xs text-gray-500">
-          <span>1</span>
-          <span>5</span>
-          <span>10</span>
         </div>
       </div>
     </div>

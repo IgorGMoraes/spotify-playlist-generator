@@ -28,7 +28,7 @@ export default function Home() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 text-center">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 mb-4 sm:mb-0">
         <LanguageSwitcher />
       </div>
       <div className="flex flex-col items-center gap-4">

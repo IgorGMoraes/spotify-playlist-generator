@@ -15,12 +15,11 @@ const mockArtist: SpotifyArtist = {
 
 const defaultConfig: PlaylistConfigType = {
   name: "",
-  durationMinutes: 60,
-  tracksPerArtist: 5,
+  durationMinutes: 120,
 };
 
 describe("PlaylistConfig", () => {
-  it("renders all configuration options", () => {
+  it("renders playlist name and duration selects", () => {
     renderWithLanguage(
       <PlaylistConfig
         config={defaultConfig}
@@ -30,24 +29,21 @@ describe("PlaylistConfig", () => {
     );
 
     expect(screen.getByLabelText("Playlist Name")).toBeInTheDocument();
-    expect(screen.getByText("Desired Duration")).toBeInTheDocument();
-    expect(screen.getByText(/Top Tracks per Artist/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Hours")).toBeInTheDocument();
+    expect(screen.getByLabelText("Minutes")).toBeInTheDocument();
   });
 
-  it("shows duration options", () => {
+  it("displays selected hours and minutes from durationMinutes", () => {
     renderWithLanguage(
       <PlaylistConfig
-        config={defaultConfig}
+        config={{ name: "", durationMinutes: 90 }}
         onConfigChange={() => {}}
         selectedArtists={[mockArtist]}
       />
     );
 
-    expect(screen.getByText("15 min")).toBeInTheDocument();
-    expect(screen.getByText("30 min")).toBeInTheDocument();
-    expect(screen.getByText("1h")).toBeInTheDocument();
-    expect(screen.getByText("1h30")).toBeInTheDocument();
-    expect(screen.getByText("2h")).toBeInTheDocument();
+    expect(screen.getByLabelText("Hours")).toHaveValue("1");
+    expect(screen.getByLabelText("Minutes")).toHaveValue("30");
   });
 
   it("calls onConfigChange when name changes", () => {
@@ -69,7 +65,7 @@ describe("PlaylistConfig", () => {
     );
   });
 
-  it("calls onConfigChange when duration is selected", () => {
+  it("calls onConfigChange when hours changes", () => {
     const onConfigChange = jest.fn();
     renderWithLanguage(
       <PlaylistConfig
@@ -79,28 +75,31 @@ describe("PlaylistConfig", () => {
       />
     );
 
-    fireEvent.click(screen.getByText("30 min"));
-    expect(onConfigChange).toHaveBeenCalledWith(
-      expect.objectContaining({ durationMinutes: 30 })
-    );
-  });
-
-  it("calls onConfigChange when tracks per artist slider changes", () => {
-    const onConfigChange = jest.fn();
-    renderWithLanguage(
-      <PlaylistConfig
-        config={defaultConfig}
-        onConfigChange={onConfigChange}
-        selectedArtists={[mockArtist]}
-      />
-    );
-
-    fireEvent.change(screen.getByLabelText(/Top Tracks per Artist/), {
-      target: { value: "8" },
+    fireEvent.change(screen.getByLabelText("Hours"), {
+      target: { value: "2" },
     });
 
     expect(onConfigChange).toHaveBeenCalledWith(
-      expect.objectContaining({ tracksPerArtist: 8 })
+      expect.objectContaining({ durationMinutes: 120 })
+    );
+  });
+
+  it("calls onConfigChange when minutes changes", () => {
+    const onConfigChange = jest.fn();
+    renderWithLanguage(
+      <PlaylistConfig
+        config={defaultConfig}
+        onConfigChange={onConfigChange}
+        selectedArtists={[mockArtist]}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Minutes"), {
+      target: { value: "30" },
+    });
+
+    expect(onConfigChange).toHaveBeenCalledWith(
+      expect.objectContaining({ durationMinutes: 150 })
     );
   });
 });

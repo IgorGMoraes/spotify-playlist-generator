@@ -1,16 +1,15 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import {
   SpotifyArtist,
-  SpotifyTrack,
   PlaylistConfig as PlaylistConfigType,
 } from "@/types/spotify";
-import { distributeTracksRoundRobin, generatePlaylistName } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
+import { usePlaylistBuilder } from "@/hooks/usePlaylistBuilder";
 import StepIndicator from "@/components/StepIndicator";
 import ArtistSearch from "@/components/ArtistSearch";
 import PlaylistConfigComponent from "@/components/PlaylistConfig";
@@ -31,10 +30,17 @@ export default function CreatePage() {
     name: "",
     durationMinutes: 120,
   });
-  const [tracks, setTracks] = useState<SpotifyTrack[]>([]);
-  const [isLoadingTracks, setIsLoadingTracks] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
-  const [playlistUrl, setPlaylistUrl] = useState<string | null>(null);
+
+  const {
+    tracks,
+    isLoadingTracks,
+    isCreating,
+    playlistUrl,
+    generateTracks,
+    handleCreatePlaylist,
+    removeTrack,
+    reset,
+  } = usePlaylistBuilder();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -42,99 +48,31 @@ export default function CreatePage() {
     }
   }, [isAuthenticated, isLoading, router]);
 
-  const fetchTopTracks = useCallback(async () => {
-    setIsLoadingTracks(true);
-    try {
-      const tracksByArtist: SpotifyTrack[][] = [];
-
-      const topTrackResponses = await Promise.all(
-        selectedArtists.map((a) => fetch(`/api/spotify/top-tracks/${a.id}`))
-      );
-      for (const response of topTrackResponses) {
-        if (!response.ok) throw new Error("Failed to fetch tracks");
-        const data = await response.json();
-        tracksByArtist.push(data.tracks);
+  const goToStep = async (step: number) => {
+    if (step === 2 && currentStep === 1) {
+      try {
+        await generateTracks(selectedArtists, config);
+      } catch {
+        showToast(t("toast.tracksFailed"), "error");
       }
-
-      const targetMs = config.durationMinutes * 60 * 1000;
-      const distributed = distributeTracksRoundRobin(tracksByArtist, targetMs);
-
-      const currentDurationMs = distributed.reduce((sum, t) => sum + t.duration_ms, 0);
-      if (currentDurationMs < targetMs) {
-        const existingIds = new Set(distributed.map((t) => t.id));
-
-        // Fetch album tracks for all artists in parallel
-        const albumTracksByArtist: SpotifyTrack[][] = [];
-        const albumResponses = await Promise.all(
-          selectedArtists.map((a) => fetch(`/api/spotify/album-tracks/${a.id}`))
-        );
-        for (const res of albumResponses) {
-          if (!res.ok) {
-            albumTracksByArtist.push([]);
-            continue;
-          }
-          const data = await res.json();
-          // Filter out tracks already in the playlist
-          const newTracks = (data.tracks as SpotifyTrack[]).filter(
-            (t) => !existingIds.has(t.id)
-          );
-          albumTracksByArtist.push(newTracks);
-        }
-
-        // Distribute album tracks in round-robin, same as top tracks
-        const extraTracks = distributeTracksRoundRobin(
-          albumTracksByArtist,
-          targetMs - currentDurationMs
-        );
-
-        // Mark new IDs so there are no duplicates
-        for (const t of extraTracks) existingIds.add(t.id);
-
-        setTracks([...distributed, ...extraTracks]);
-      } else {
-        setTracks(distributed);
-      }
-    } catch {
-      showToast(t("toast.tracksFailed"), "error");
-    } finally {
-      setIsLoadingTracks(false);
     }
-  }, [selectedArtists, config.durationMinutes, showToast, t]);
+    setCurrentStep(step);
+  };
 
-  const handleCreatePlaylist = async () => {
-    setIsCreating(true);
+  const onCreatePlaylist = async () => {
     try {
-      const playlistName =
-        config.name || generatePlaylistName(selectedArtists, t("playlist.defaultName"));
-      const trackUris = tracks.map((t) => t.uri);
-
-      const response = await fetch("/api/spotify/playlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: playlistName, trackUris }),
-      });
-
-      if (!response.ok) throw new Error("Failed to create playlist");
-
-      const data = await response.json();
-      setPlaylistUrl(data.playlistUrl);
+      await handleCreatePlaylist(selectedArtists, config, t("playlist.defaultName"));
       showToast(t("toast.playlistCreated"), "success");
     } catch {
       showToast(t("toast.createFailed"), "error");
-    } finally {
-      setIsCreating(false);
     }
   };
 
-  const removeTrack = (trackId: string) => {
-    setTracks(tracks.filter((t) => t.id !== trackId));
-  };
-
-  const goToStep = (step: number) => {
-    if (step === 2 && currentStep === 1) {
-      fetchTopTracks();
-    }
-    setCurrentStep(step);
+  const onCreateAnother = () => {
+    setCurrentStep(1);
+    setSelectedArtists([]);
+    setConfig({ name: "", durationMinutes: 120 });
+    reset();
   };
 
   if (isLoading) {
@@ -238,13 +176,7 @@ export default function CreatePage() {
                   </a>
                 </div>
                 <button
-                  onClick={() => {
-                    setCurrentStep(1);
-                    setSelectedArtists([]);
-                    setTracks([]);
-                    setConfig({ name: "", durationMinutes: 120 });
-                    setPlaylistUrl(null);
-                  }}
+                  onClick={onCreateAnother}
                   className="text-gray-400 underline hover:text-white"
                 >
                   {t("step2.createAnother")}
@@ -261,7 +193,7 @@ export default function CreatePage() {
                     {t("step2.back")}
                   </button>
                   <button
-                    onClick={handleCreatePlaylist}
+                    onClick={onCreatePlaylist}
                     disabled={isCreating || tracks.length === 0}
                     className="rounded-full bg-[#1DB954] px-6 py-2.5 font-semibold text-white transition-all hover:bg-[#1ed760] hover:scale-105 disabled:cursor-not-allowed disabled:bg-gray-600 disabled:hover:scale-100"
                   >

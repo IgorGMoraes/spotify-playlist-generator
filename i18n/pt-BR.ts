@@ -9,7 +9,7 @@ const ptBR: Record<TranslationKey, string> = {
   // Home page
   "home.heading": "Gerador de Playlists Spotify",
   "home.subtitle":
-    "Pesquise seus artistas favoritos, escolha as melhores músicas e crie uma playlist personalizada diretamente na sua conta Spotify.",
+    "Pesquise seus artistas favoritos e crie uma playlist personalizada diretamente na sua conta Spotify.",
   "home.login": "Entrar com Spotify",
 
   // Steps

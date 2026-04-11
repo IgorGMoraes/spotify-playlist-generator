@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { exchangeCodeForTokens } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/spotify";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -61,6 +62,14 @@ export async function GET(request: NextRequest) {
     // Clean up PKCE cookies
     cookieStore.delete("spotify_code_verifier");
     cookieStore.delete("spotify_auth_state");
+
+    // Log login event
+    try {
+      const user = await getCurrentUser(tokenData.accessToken);
+      console.log(`[LOGIN] ${user.display_name} (${user.email}) logged in at ${new Date().toISOString()}`);
+    } catch {
+      console.log(`[LOGIN] User logged in at ${new Date().toISOString()} (could not fetch profile)`);
+    }
 
     redirect("/create");
   } catch {

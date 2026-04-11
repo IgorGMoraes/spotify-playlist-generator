@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
     const playlist = await createPlaylist(user.id, name, accessToken);
     await addTracksToPlaylist(playlist.id, trackUris, accessToken);
 
+    console.log(`[PLAYLIST] ${user.display_name} (${user.email}) created "${name}" with ${trackUris.length} tracks at ${new Date().toISOString()}`);
+
     return NextResponse.json({
       playlistId: playlist.id,
       playlistUrl: playlist.external_urls.spotify,

@@ -7,7 +7,7 @@ const en = {
   // Home page
   "home.heading": "Spotify Playlist Generator",
   "home.subtitle":
-    "Search for your favorite artists, pick their top tracks, and create a custom playlist directly on your Spotify account.",
+    "Search for your favorite artists and create a custom playlist directly on your Spotify account.",
   "home.login": "Login with Spotify",
 
   // Steps

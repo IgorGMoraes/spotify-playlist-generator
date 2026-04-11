@@ -15,6 +15,7 @@ export async function GET() {
     state,
     code_challenge_method: "S256",
     code_challenge: codeChallenge,
+    show_dialog: "true",
   });
 
   const cookieOptions = {

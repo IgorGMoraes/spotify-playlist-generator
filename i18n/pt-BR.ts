@@ -64,6 +64,9 @@ const ptBR: Record<TranslationKey, string> = {
   // Playlist name generation
   "playlist.defaultName": "Minha Playlist Mix",
 
+  // Logout
+  "logout": "Sair",
+
   // Language switcher
   "language.label": "Idioma",
   "language.en": "English",

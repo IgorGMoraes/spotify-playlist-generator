@@ -17,7 +17,7 @@ import TrackList from "@/components/TrackList";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function CreatePage() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, logout } = useAuth();
   const router = useRouter();
   const { showToast } = useToast();
   const { t } = useLanguage();
@@ -85,8 +85,19 @@ export default function CreatePage() {
 
   return (
     <main className="flex flex-1 flex-col px-4 py-8">
-      <div className="mb-4 flex justify-end sm:absolute sm:top-4 sm:right-4 sm:mb-0">
-        <LanguageSwitcher />
+      <div className="mb-4 flex items-center justify-between sm:mb-0">
+        <button
+          onClick={logout}
+          className="flex items-center gap-1 rounded-full p-2 text-gray-500 transition-colors hover:text-white sm:absolute sm:top-4 sm:left-4"
+          title={t("logout")}
+        >
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+        <div className="sm:absolute sm:top-4 sm:right-4">
+          <LanguageSwitcher />
+        </div>
       </div>
       <div className="mx-auto w-full max-w-3xl">
         <h1 className="mb-2 text-center text-2xl font-bold sm:text-3xl">

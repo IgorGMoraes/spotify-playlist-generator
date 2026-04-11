@@ -19,8 +19,8 @@ export default function LanguageSwitcher() {
           onClick={() => setLocale(opt.value)}
           className={`rounded px-2 py-1 text-xs font-medium transition-colors ${
             locale === opt.value
-              ? "bg-[#1DB954] text-white"
-              : "text-gray-400 hover:text-white"
+              ? "bg-gray-600 text-white"
+              : "text-gray-500 hover:text-gray-300"
           }`}
         >
           {opt.value === "en" ? "EN" : "PT"}

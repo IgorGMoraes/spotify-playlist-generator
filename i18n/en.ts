@@ -62,6 +62,9 @@ const en = {
   // Playlist name generation
   "playlist.defaultName": "My Playlist Mix",
 
+  // Logout
+  "logout": "Log out",
+
   // Language switcher
   "language.label": "Language",
   "language.en": "English",
